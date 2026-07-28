@@ -18,8 +18,15 @@ async function initCourseDetail() {
 }
 
 function showNotFound() {
-  document.getElementById('loading-state').style.display = 'none';
-  document.getElementById('not-found-state').style.display = 'block';
+  // Previously this just displayed a "not found" message while still
+  // returning HTTP 200 with generic, indexable meta tags - Search Console
+  // flagged this as "Duplicate without user-selected canonical" because
+  // bare /course.html (no slug) shares the exact same static shell as
+  // both real course pages, with nothing distinguishing which one Google
+  // should treat as canonical. Redirecting removes the ambiguous third
+  // URL from ever being crawled as a distinct page, rather than trying to
+  // manage its indexing status after the fact.
+  window.location.replace('/courses.html');
 }
 
 function setOrCreateMeta(selector, attr, value) {
