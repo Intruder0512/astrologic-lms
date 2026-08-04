@@ -86,7 +86,15 @@ function renderCourse(c, batches) {
   document.getElementById('c-fee').textContent = fee != null ? `₹${Number(fee).toLocaleString('en-IN')}` : 'Contact for fee';
   document.getElementById('c-level').textContent = c.level;
   document.getElementById('c-mode').textContent = c.mode;
-  document.getElementById('c-duration').textContent = c.durationWeeks ? `${c.durationWeeks} weeks` : '—';
+  document.getElementById('c-duration').textContent = c.durationWeeks ? formatDuration(c.durationWeeks) : '—';
+
+  const badgeSrc = courseBadgeImage(c);
+  const badgeEl = document.getElementById('c-badge');
+  if (badgeSrc && badgeEl) {
+    badgeEl.src = badgeSrc;
+    badgeEl.alt = `${c.title} badge`;
+    badgeEl.style.display = 'block';
+  }
   document.getElementById('c-language').textContent = c.language || 'English';
   document.getElementById('c-cert').textContent = c.certificateOffered ? 'Yes' : 'No';
 

@@ -49,11 +49,29 @@ function escapeHtml(str) {
 }
 
 // ---- Course rendering (shared by index.html and courses.html) ----
+function courseBadgeImage(course) {
+  const slug = (course.slug || course.title || '').toLowerCase();
+  if (slug.includes('visharada')) return '/assets/courses/badge-jyotish-visharada.jpg';
+  if (slug.includes('praveena')) return '/assets/courses/badge-jyotish-praveena.jpg';
+  return null;
+}
+
+function formatDuration(weeks) {
+  if (!weeks) return '';
+  if (weeks >= 52) {
+    const years = Math.round(weeks / 52);
+    return years === 1 ? '1 Year' : `${years} Years`;
+  }
+  return `${weeks} weeks`;
+}
+
 function courseCardHtml(course) {
   const fee = course.discountedFee || course.fee;
   const feeDisplay = fee != null ? `₹${Number(fee).toLocaleString('en-IN')}` : 'Contact for fee';
+  const badgeImg = courseBadgeImage(course);
   return `
     <div class="course-card">
+      ${badgeImg ? `<img src="${badgeImg}" alt="${escapeHtml(course.title)} badge" width="600" height="600" class="course-card-badge">` : ''}
       <div class="course-card-top">
         <span class="badge-diamond">${escapeHtml(course.level)}</span>
         ${course.certificateOffered ? '<span class="badge-diamond" style="background:transparent;border:1px solid var(--marigold-soft);color:var(--ink-soft);">Certified</span>' : ''}
@@ -62,7 +80,7 @@ function courseCardHtml(course) {
       <p>${escapeHtml(course.shortDescription || '')}</p>
       <div class="course-meta">
         <span>${escapeHtml(course.mode)}</span>
-        ${course.durationWeeks ? `<span>${course.durationWeeks} weeks</span>` : ''}
+        ${course.durationWeeks ? `<span>${formatDuration(course.durationWeeks)}</span>` : ''}
         <span>${escapeHtml(course.language || 'English')}</span>
       </div>
       <div class="course-fee">${feeDisplay}</div>
