@@ -150,6 +150,9 @@ const API = {
   createCourse(payload) {
     return this.request('/admin/courses', { method: 'POST', body: payload, auth: true });
   },
+  reseedCourses() {
+    return this.request('/admin/reseed-courses', { method: 'POST', auth: true });
+  },
   updateAdminCourse(id, payload) {
     return this.request(`/admin/courses/${id}`, { method: 'PUT', body: payload, auth: true });
   },

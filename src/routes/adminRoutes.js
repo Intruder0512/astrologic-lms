@@ -6,6 +6,7 @@ const {
   updateCourse,
   archiveCourse,
   getAllCoursesAdmin,
+  reseedCourses,
 } = require('../controllers/courseController');
 
 const { getEnquiries, updateEnquiry } = require('../controllers/enquiryController');
@@ -44,6 +45,7 @@ router.get('/dashboard', getDashboardMetrics);
 // Courses
 router.get('/courses', getAllCoursesAdmin);
 router.post('/courses', createCourse);
+router.post('/reseed-courses', reseedCourses);
 router.put('/courses/:id', updateCourse);
 router.delete('/courses/:id', archiveCourse);
 

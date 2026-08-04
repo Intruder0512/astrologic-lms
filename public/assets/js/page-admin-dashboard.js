@@ -390,4 +390,31 @@ document.addEventListener('DOMContentLoaded', () => {
   loadFacultyList();
   loadInstructors();
   loadStudents();
+  initReseedButton();
 });
+
+function initReseedButton() {
+  const btn = document.getElementById('reseed-courses-btn');
+  const msg = document.getElementById('reseed-message');
+  if (!btn) return;
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Re-syncing...';
+    msg.className = 'form-message';
+    msg.textContent = '';
+
+    try {
+      const data = await API.reseedCourses();
+      msg.textContent = data.message;
+      msg.className = 'form-message success';
+      loadCourses();
+    } catch (err) {
+      msg.textContent = err.message || 'Something went wrong - please try again.';
+      msg.className = 'form-message error';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Re-sync Course Data';
+    }
+  });
+}

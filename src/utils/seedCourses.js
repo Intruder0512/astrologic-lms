@@ -128,10 +128,7 @@ const courses = [
   },
 ];
 
-const seed = async () => {
-  connectDB();
-  await waitForConnection();
-
+const upsertCourses = async () => {
   let created = 0;
   let updated = 0;
 
@@ -146,11 +143,24 @@ const seed = async () => {
     created++;
   }
 
-  console.log(`Course seed complete: ${created} created, ${updated} updated to match latest content.`);
-  process.exit(0);
+  return { created, updated };
 };
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+module.exports = { courses, upsertCourses };
+
+// Only run the CLI bootstrapping (connect, seed, exit) when this file is
+// executed directly (npm run seed:courses) - not when it's require()'d as
+// a module, e.g. by the admin reseed-courses endpoint, which needs
+// upsertCourses() without the process.exit() that would kill the server.
+if (require.main === module) {
+  (async () => {
+    connectDB();
+    await waitForConnection();
+    const { created, updated } = await upsertCourses();
+    console.log(`Course seed complete: ${created} created, ${updated} updated to match latest content.`);
+    process.exit(0);
+  })().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

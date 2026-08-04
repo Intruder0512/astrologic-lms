@@ -129,6 +129,25 @@ const getAllCoursesAdmin = asyncHandler(async (req, res) => {
   res.json({ success: true, count: courses.length, courses });
 });
 
+// @desc    Re-sync the course catalogue from the maintained seed data
+//          (src/utils/seedCourses.js) into the live database. Exists
+//          because this project's hosting doesn't allow running npm/CLI
+//          scripts via SSH - this is the only way to push seed-file
+//          content changes (syllabus, duration, eligibility, etc.) into
+//          production without a code-level database migration.
+// @route   POST /api/admin/reseed-courses
+// @access  Private/Admin
+const reseedCourses = asyncHandler(async (req, res) => {
+  const { upsertCourses } = require('../utils/seedCourses');
+  const { created, updated } = await upsertCourses();
+  res.json({
+    success: true,
+    message: `Course data re-synced: ${created} created, ${updated} updated.`,
+    created,
+    updated,
+  });
+});
+
 module.exports = {
   getCourses,
   getCourseBySlug,
@@ -136,4 +155,5 @@ module.exports = {
   updateCourse,
   archiveCourse,
   getAllCoursesAdmin,
+  reseedCourses,
 };
