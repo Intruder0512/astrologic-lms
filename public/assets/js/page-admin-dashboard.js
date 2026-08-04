@@ -188,6 +188,49 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ---------- Students / Admissions ----------
+const FINAL_STATUSES = ['approved', 'batch_allocated', 'rejected'];
+const STATUS_LABELS = {
+  application_submitted: 'Application Submitted',
+  documents_pending: 'Documents Pending',
+  under_verification: 'Under Verification',
+  payment_pending: 'Payment Pending',
+  approved: 'Approved',
+  batch_allocated: 'Batch Allocated',
+  rejected: 'Rejected',
+  correction_required: 'Correction Required',
+};
+
+function studentDetailHtml(s) {
+  const doc = (d) => `<li>${escA(d.type)}${d.originalName ? ` — ${escA(d.originalName)}` : ''} <a href="${escA(d.fileUrl)}" target="_blank" rel="noopener">View</a></li>`;
+  return `
+    <div class="student-detail">
+      <div class="fact-list">
+        <li><span>Phone</span><span>${escA(s.user?.phone || '—')}</span></li>
+        <li><span>WhatsApp</span><span>${escA(s.user?.whatsapp || '—')}</span></li>
+        <li><span>Guardian</span><span>${escA(s.guardianName || '—')}</span></li>
+        <li><span>DOB</span><span>${s.dob ? new Date(s.dob).toLocaleDateString('en-IN') : '—'}</span></li>
+        <li><span>Address</span><span>${escA(s.address || '—')}, ${escA(s.city || '')} ${escA(s.state || '')} ${escA(s.pincode || '')}</span></li>
+        <li><span>Education</span><span>${escA(s.educationalQualification || '—')}</span></li>
+        <li><span>Occupation</span><span>${escA(s.occupation || '—')}</span></li>
+        <li><span>Preferred Mode</span><span>${escA(s.preferredStudyMode || '—')}</span></li>
+        <li><span>Course Interest / About</span><span>${escA(s.priorAstrologyExperience || '—')}</span></li>
+        <li><span>Declaration Accepted</span><span>${s.declarationAccepted ? 'Yes' : 'No'}</span></li>
+      </div>
+      <p class="form-note" style="margin:0.6em 0 0.2em;">Documents (${s.documents?.length || 0})</p>
+      <ul style="margin:0 0 0.8em; padding-left:1.2em; font-size:0.85rem;">
+        ${s.documents?.length ? s.documents.map(doc).join('') : '<li class="form-note">None uploaded</li>'}
+      </ul>
+      ${s.rejectionReason ? `<p class="form-note" style="color:var(--burgundy);">Note: ${escA(s.rejectionReason)}</p>` : ''}
+      ${!FINAL_STATUSES.includes(s.admissionStatus) ? `
+        <div style="display:flex; gap:0.4em; margin-top:0.6em;">
+          <button class="btn btn-primary" style="font-size:0.7rem; padding:0.5em 0.9em;" data-action="approve">Approve</button>
+          <button class="btn btn-outline-dark" style="font-size:0.7rem; padding:0.5em 0.9em;" data-action="reject">Reject</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
 async function loadStudents() {
   const listEl = document.getElementById('students-list');
   try {
@@ -197,28 +240,58 @@ async function loadStudents() {
       ? students
           .map(
             (s) => `
-        <div class="list-row" data-student-id="${s._id}">
-          <div>
-            <strong>${escA(s.user?.name || 'Unknown')}</strong>
-            <div class="form-note" style="margin:0.1em 0 0;">${escA(s.user?.email || '')} · <span class="status-pill status-${escA(s.admissionStatus)}">${escA(s.admissionStatus)}</span></div>
+        <div class="list-row" data-student-id="${s._id}" style="cursor:pointer; flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center;" data-action="toggle">
+            <div>
+              <strong>${escA(s.user?.name || 'Unknown')}</strong>
+              <div class="form-note" style="margin:0.1em 0 0;">${escA(s.user?.email || '')} · <span class="status-pill status-${escA(s.admissionStatus)}">${escA(STATUS_LABELS[s.admissionStatus] || s.admissionStatus)}</span></div>
+            </div>
+            <span class="form-note">View &darr;</span>
           </div>
-          <div style="display:flex;gap:0.4em;">
-            ${s.admissionStatus === 'under_verification' || s.admissionStatus === 'documents_pending' ? `<button class="btn btn-outline-light" style="font-size:0.65rem;padding:0.4em 0.7em;" data-action="approve">Approve</button>` : ''}
-          </div>
+          <div class="student-detail-wrap" style="display:none; margin-top:0.6em;"></div>
         </div>
       `
           )
           .join('')
       : '<p class="form-note">No applications yet.</p>';
 
-    listEl.querySelectorAll('[data-action="approve"]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        const row = e.target.closest('[data-student-id]');
-        try {
-          await API.reviewAdmission(row.dataset.studentId, { decision: 'approve' });
-          await loadStudents();
-        } catch (err) {
-          alert(err.message || 'Could not approve');
+    listEl.querySelectorAll('[data-student-id]').forEach((row) => {
+      const student = students.find((s) => s._id === row.dataset.studentId);
+      row.querySelector('[data-action="toggle"]').addEventListener('click', () => {
+        const wrap = row.querySelector('.student-detail-wrap');
+        const isOpen = wrap.style.display !== 'none';
+        if (isOpen) {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.innerHTML = studentDetailHtml(student);
+        wrap.style.display = 'block';
+
+        const approveBtn = wrap.querySelector('[data-action="approve"]');
+        const rejectBtn = wrap.querySelector('[data-action="reject"]');
+        if (approveBtn) {
+          approveBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try {
+              await API.reviewAdmission(student._id, { decision: 'approve' });
+              await loadStudents();
+            } catch (err) {
+              alert(err.message || 'Could not approve');
+            }
+          });
+        }
+        if (rejectBtn) {
+          rejectBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const reason = prompt('Reason for rejection (shown to the applicant):');
+            if (reason === null) return;
+            try {
+              await API.reviewAdmission(student._id, { decision: 'reject', rejectionReason: reason });
+              await loadStudents();
+            } catch (err) {
+              alert(err.message || 'Could not reject');
+            }
+          });
         }
       });
     });
