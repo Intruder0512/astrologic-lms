@@ -50,6 +50,7 @@ function escapeHtml(str) {
 
 // ---- Course rendering (shared by index.html and courses.html) ----
 function courseBadgeImage(course) {
+  if (course.image) return course.image;
   const slug = (course.slug || course.title || '').toLowerCase();
   if (slug.includes('visharada')) return '/assets/courses/badge-jyotish-visharada.jpg';
   if (slug.includes('praveena')) return '/assets/courses/badge-jyotish-praveena.jpg';

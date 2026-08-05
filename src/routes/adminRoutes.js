@@ -8,6 +8,7 @@ const {
   getAllCoursesAdmin,
   reseedCourses,
 } = require('../controllers/courseController');
+const uploadCourseImage = require('../middleware/uploadCourseImage');
 
 const { getEnquiries, updateEnquiry } = require('../controllers/enquiryController');
 
@@ -44,9 +45,9 @@ router.get('/dashboard', getDashboardMetrics);
 
 // Courses
 router.get('/courses', getAllCoursesAdmin);
-router.post('/courses', createCourse);
+router.post('/courses', uploadCourseImage.single('image'), createCourse);
+router.put('/courses/:id', uploadCourseImage.single('image'), updateCourse);
 router.post('/reseed-courses', reseedCourses);
-router.put('/courses/:id', updateCourse);
 router.delete('/courses/:id', archiveCourse);
 
 // Batches

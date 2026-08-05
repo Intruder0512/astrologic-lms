@@ -147,14 +147,14 @@ const API = {
   getAdminCourses() {
     return this.request('/admin/courses', { auth: true });
   },
-  createCourse(payload) {
-    return this.request('/admin/courses', { method: 'POST', body: payload, auth: true });
+  createCourse(formData) {
+    return this.request('/admin/courses', { method: 'POST', body: formData, auth: true, isForm: true });
   },
   reseedCourses() {
     return this.request('/admin/reseed-courses', { method: 'POST', auth: true });
   },
-  updateAdminCourse(id, payload) {
-    return this.request(`/admin/courses/${id}`, { method: 'PUT', body: payload, auth: true });
+  updateAdminCourse(id, formData) {
+    return this.request(`/admin/courses/${id}`, { method: 'PUT', body: formData, auth: true, isForm: true });
   },
   getAdminInstructors() {
     return this.request('/admin/instructors', { auth: true });

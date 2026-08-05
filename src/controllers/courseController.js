@@ -81,8 +81,36 @@ const getCourseBySlug = asyncHandler(async (req, res) => {
 // @desc    Create a course
 // @route   POST /api/admin/courses
 // @access  Private/Admin
+function buildCourseData(body, file, existingImage) {
+  const data = {
+    title: body.title,
+    courseCode: body.courseCode,
+    category: body.category,
+    level: body.level,
+    mode: body.mode,
+    shortDescription: body.shortDescription,
+    description: body.description,
+    status: body.status,
+    language: body.language || 'both',
+    certificateOffered: body.certificateOffered === 'false' ? false : true,
+  };
+  if (body.fee !== undefined && body.fee !== '') data.fee = Number(body.fee);
+  if (body.durationWeeks !== undefined && body.durationWeeks !== '') {
+    data.durationWeeks = Number(body.durationWeeks);
+  }
+  if (file) {
+    data.image = `/uploads/courses/${file.filename}`;
+  } else if (existingImage !== undefined) {
+    data.image = existingImage; // keep whatever was already set when no new file is uploaded
+  }
+  return data;
+}
+
+// @desc    Create a course
+// @route   POST /api/admin/courses
+// @access  Private/Admin
 const createCourse = asyncHandler(async (req, res) => {
-  const course = await Course.create(req.body);
+  const course = await Course.create(buildCourseData(req.body, req.file));
   res.status(201).json({ success: true, course });
 });
 
@@ -90,15 +118,17 @@ const createCourse = asyncHandler(async (req, res) => {
 // @route   PUT /api/admin/courses/:id
 // @access  Private/Admin
 const updateCourse = asyncHandler(async (req, res) => {
-  const course = await Course.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
-
-  if (!course) {
+  const existing = await Course.findById(req.params.id);
+  if (!existing) {
     res.status(404);
     throw new Error('Course not found');
   }
+
+  const course = await Course.findByIdAndUpdate(
+    req.params.id,
+    buildCourseData(req.body, req.file, existing.image),
+    { new: true, runValidators: true }
+  );
 
   res.json({ success: true, course });
 });

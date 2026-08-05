@@ -91,6 +91,9 @@ function startEditingCourse(c) {
   document.getElementById('c-fee').value = c.fee ?? '';
   document.getElementById('c-duration').value = c.durationWeeks ?? '';
   document.getElementById('c-publish').checked = c.status === 'published';
+  document.getElementById('c-image-current').textContent = c.image
+    ? 'Current image is set - choose a new file only if you want to replace it.'
+    : 'No image set yet.';
 
   document.getElementById('course-form-title').textContent = `Editing: ${c.title}`;
   document.getElementById('course-submit-btn').textContent = 'Update Course';
@@ -102,6 +105,7 @@ function stopEditingCourse() {
   editingCourseId = null;
   document.getElementById('course-form').reset();
   document.getElementById('c-publish').checked = true;
+  document.getElementById('c-image-current').textContent = '';
   document.getElementById('course-form-title').textContent = 'Create a Course';
   document.getElementById('course-submit-btn').textContent = 'Create Course';
   document.getElementById('course-cancel-btn').style.display = 'none';
@@ -115,29 +119,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const msg = document.getElementById('course-message');
     msg.className = 'form-message';
 
-    const payload = {
-      title: document.getElementById('c-title').value.trim(),
-      courseCode: document.getElementById('c-code').value.trim(),
-      category: document.getElementById('c-category').value,
-      level: document.getElementById('c-level').value,
-      mode: document.getElementById('c-mode').value,
-      shortDescription: document.getElementById('c-short').value.trim(),
-      description: document.getElementById('c-desc').value.trim(),
-      fee: Number(document.getElementById('c-fee').value),
-      durationWeeks: document.getElementById('c-duration').value ? Number(document.getElementById('c-duration').value) : undefined,
-      status: document.getElementById('c-publish').checked ? 'published' : 'draft',
-      certificateOffered: true,
-      language: 'both',
-    };
+    const formData = new FormData();
+    formData.append('title', document.getElementById('c-title').value.trim());
+    formData.append('courseCode', document.getElementById('c-code').value.trim());
+    formData.append('category', document.getElementById('c-category').value);
+    formData.append('level', document.getElementById('c-level').value);
+    formData.append('mode', document.getElementById('c-mode').value);
+    formData.append('shortDescription', document.getElementById('c-short').value.trim());
+    formData.append('description', document.getElementById('c-desc').value.trim());
+    formData.append('fee', document.getElementById('c-fee').value);
+    formData.append('durationWeeks', document.getElementById('c-duration').value || '');
+    formData.append('status', document.getElementById('c-publish').checked ? 'published' : 'draft');
+    formData.append('certificateOffered', 'true');
+    formData.append('language', 'both');
+
+    const imageFile = document.getElementById('c-image').files[0];
+    if (imageFile) formData.append('image', imageFile);
 
     try {
       if (editingCourseId) {
-        await API.updateAdminCourse(editingCourseId, payload);
+        await API.updateAdminCourse(editingCourseId, formData);
         msg.textContent = 'Course updated.';
         msg.className = 'form-message success';
         stopEditingCourse();
       } else {
-        await API.createCourse(payload);
+        await API.createCourse(formData);
         msg.textContent = 'Course created.';
         msg.className = 'form-message success';
         e.target.reset();

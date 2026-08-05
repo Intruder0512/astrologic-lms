@@ -11,6 +11,7 @@ const courseSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     slug: { type: String, unique: true },
     courseCode: { type: String, unique: true, required: true },
+    image: String,
     category: {
       type: String,
       enum: ['astrology', 'vastu', 'palmistry', 'nakshatra', 'other'],
