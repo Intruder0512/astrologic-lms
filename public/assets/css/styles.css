@@ -387,6 +387,8 @@ p { margin: 0 0 var(--space-2); color: var(--ink-soft); }
 .course-card h3 { margin-bottom: 0; }
 .course-card .course-meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-faint); display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .course-card .course-fee { font-family: var(--font-display); font-size: 1.3rem; color: var(--burgundy); margin-top: var(--space-1); }
+.course-fee a, .course-fee-contact a { color: inherit; text-decoration: none; }
+.course-fee a:hover, .course-fee-contact a:hover { text-decoration: underline; }
 .course-card-footer { margin-top: auto; padding-top: var(--space-2); display: flex; justify-content: space-between; align-items: center; }
 .course-card a.view-link { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--burgundy); border-bottom: 1px solid var(--burgundy); }
 

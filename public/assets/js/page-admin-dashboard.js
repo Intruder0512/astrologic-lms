@@ -41,22 +41,33 @@ async function loadCourses() {
   try {
     const data = await API.getAdminCourses();
     const courses = data.courses || [];
+    window._adminCourses = courses; // cached for the edit-click lookup below
 
     listEl.innerHTML = courses.length
       ? courses
           .map(
             (c) => `
-        <div class="list-row">
+        <div class="list-row" data-course-id="${c._id}" style="cursor:pointer;">
           <div>
             <strong>${escA(c.title)}</strong>
             <div class="form-note" style="margin:0.1em 0 0;">${escA(c.courseCode)} · ${escA(c.status)}</div>
           </div>
-          <span class="badge-diamond">₹${Number(c.fee).toLocaleString('en-IN')}</span>
+          <div style="display:flex; align-items:center; gap:0.6em;">
+            <span class="badge-diamond">₹${Number(c.fee).toLocaleString('en-IN')}</span>
+            <span class="form-note">Edit &rarr;</span>
+          </div>
         </div>
       `
           )
           .join('')
       : '<p class="form-note">No courses yet — create one on the left.</p>';
+
+    listEl.querySelectorAll('[data-course-id]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const course = window._adminCourses.find((c) => c._id === row.dataset.courseId);
+        if (course) startEditingCourse(course);
+      });
+    });
 
     batchSelect.innerHTML = courses.length
       ? courses.map((c) => `<option value="${c._id}">${escA(c.title)}</option>`).join('')
@@ -66,7 +77,39 @@ async function loadCourses() {
   }
 }
 
+let editingCourseId = null;
+
+function startEditingCourse(c) {
+  editingCourseId = c._id;
+  document.getElementById('c-title').value = c.title || '';
+  document.getElementById('c-code').value = c.courseCode || '';
+  document.getElementById('c-category').value = c.category || 'astrology';
+  document.getElementById('c-level').value = c.level || 'beginner';
+  document.getElementById('c-mode').value = c.mode || 'hybrid';
+  document.getElementById('c-short').value = c.shortDescription || '';
+  document.getElementById('c-desc').value = c.description || '';
+  document.getElementById('c-fee').value = c.fee ?? '';
+  document.getElementById('c-duration').value = c.durationWeeks ?? '';
+  document.getElementById('c-publish').checked = c.status === 'published';
+
+  document.getElementById('course-form-title').textContent = `Editing: ${c.title}`;
+  document.getElementById('course-submit-btn').textContent = 'Update Course';
+  document.getElementById('course-cancel-btn').style.display = 'inline-block';
+  document.getElementById('course-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function stopEditingCourse() {
+  editingCourseId = null;
+  document.getElementById('course-form').reset();
+  document.getElementById('c-publish').checked = true;
+  document.getElementById('course-form-title').textContent = 'Create a Course';
+  document.getElementById('course-submit-btn').textContent = 'Create Course';
+  document.getElementById('course-cancel-btn').style.display = 'none';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('course-cancel-btn').addEventListener('click', stopEditingCourse);
+
   document.getElementById('course-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = document.getElementById('course-message');
@@ -88,14 +131,21 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      await API.createCourse(payload);
-      msg.textContent = 'Course created.';
-      msg.className = 'form-message success';
-      e.target.reset();
-      document.getElementById('c-publish').checked = true;
+      if (editingCourseId) {
+        await API.updateAdminCourse(editingCourseId, payload);
+        msg.textContent = 'Course updated.';
+        msg.className = 'form-message success';
+        stopEditingCourse();
+      } else {
+        await API.createCourse(payload);
+        msg.textContent = 'Course created.';
+        msg.className = 'form-message success';
+        e.target.reset();
+        document.getElementById('c-publish').checked = true;
+      }
       await loadCourses();
     } catch (err) {
-      msg.textContent = err.message || 'Could not create course.';
+      msg.textContent = err.message || 'Could not save course.';
       msg.className = 'form-message error';
     }
   });

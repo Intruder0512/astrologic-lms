@@ -66,8 +66,6 @@ function formatDuration(weeks) {
 }
 
 function courseCardHtml(course) {
-  const fee = course.discountedFee || course.fee;
-  const feeDisplay = fee != null ? `₹${Number(fee).toLocaleString('en-IN')}` : 'Contact for fee';
   const badgeImg = courseBadgeImage(course);
   return `
     <div class="course-card">
@@ -83,7 +81,7 @@ function courseCardHtml(course) {
         ${course.durationWeeks ? `<span>${formatDuration(course.durationWeeks)}</span>` : ''}
         <span>${escapeHtml(course.language || 'English')}</span>
       </div>
-      <div class="course-fee">${feeDisplay}</div>
+      <div class="course-fee course-fee-contact"><a href="/contact.html">Contact for Pricing &rarr;</a></div>
       <div class="course-card-footer">
         <a class="view-link" href="/course.html?slug=${encodeURIComponent(course.slug)}">View Course &rarr;</a>
       </div>

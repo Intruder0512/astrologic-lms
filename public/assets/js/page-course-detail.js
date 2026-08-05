@@ -82,8 +82,7 @@ function renderCourse(c, batches) {
   document.getElementById('c-short').textContent = c.shortDescription || '';
   document.getElementById('c-description').textContent = c.description || '';
 
-  const fee = c.discountedFee || c.fee;
-  document.getElementById('c-fee').textContent = fee != null ? `₹${Number(fee).toLocaleString('en-IN')}` : 'Contact for fee';
+  document.getElementById('c-fee').innerHTML = '<a href="/contact.html">Contact for Pricing &rarr;</a>';
   document.getElementById('c-level').textContent = c.level;
   document.getElementById('c-mode').textContent = c.mode;
   document.getElementById('c-duration').textContent = c.durationWeeks ? formatDuration(c.durationWeeks) : '—';

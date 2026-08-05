@@ -14,9 +14,9 @@ const courses = [
     courseCode: 'LKO3-JP-101',
     category: 'astrology',
     level: 'beginner',
-    shortDescription: 'Foundational one-year certificate course in Vedic astrology, per the official ICAS national syllabus.',
+    shortDescription: 'Foundational one-year certificate course in Vedic astrology - Year 1 of the two-year Praveena-to-Visharada pathway.',
     description:
-      'Jyotish Praveena is the entry point into classical Vedic astrology under the official Indian Council of Astrological Sciences syllabus - a full one-year program covering astronomy, horoscope casting, and the fundamentals of the zodiac, planets, rashis and houses, building toward delineation, transit and muhurta. Two semesters, two papers each, with examinations held nationally each June and December. Available online and in direct classroom sessions at our Purushottamanand Ashram centre.',
+      'Jyotish Praveena is the entry point into classical Vedic astrology under the official Indian Council of Astrological Sciences syllabus - a full one-year program (Year 1 of a two-year pathway) covering astronomy, horoscope casting, and the fundamentals of the zodiac, planets, rashis and houses, building toward delineation, transit and muhurta. On completion, students continue directly into Jyotish Visharada (Year 2) for advanced techniques. Two semesters, two papers each, with examinations held nationally each June and December. Available online and in direct classroom sessions at our Purushottamanand Ashram centre.',
     learningOutcomes: [
       'Cast and read a birth chart (kundli) using both classical and modern methods',
       'Understand the twelve rashis, nine grahas, twelve bhavas and core astronomical principles behind them',
@@ -73,9 +73,9 @@ const courses = [
     courseCode: 'LKO3-JV-201',
     category: 'astrology',
     level: 'intermediate',
-    shortDescription: 'Advanced one-year certificate course — Ashtakavarga, Shadbala, medical astrology, Jaimini and mundane astrology.',
+    shortDescription: 'Advanced one-year certificate course - Year 2, continuing directly from Jyotish Praveena into a complete two-year pathway.',
     description:
-      'Jyotish Visharada is the advanced one-year program under the official ICAS national syllabus, building on Jyotish Praveena into Ashtakavarga, Shadbala, Horary (Prashna Shastra), Longevity, Medical Astrology, Jaimini Paddhati, Marriage Matching, and Mundane Astrology. Two semesters of three papers each, with examinations held nationally each June and December. Available online and in direct classroom sessions at our Purushottamanand Ashram centre.',
+      'Jyotish Visharada is Year 2 of the two-year ICAS pathway, continuing directly from Jyotish Praveena (Year 1) into Ashtakavarga, Shadbala, Horary (Prashna Shastra), Longevity, Medical Astrology, Jaimini Paddhati, Marriage Matching, and Mundane Astrology. Together, Praveena and Visharada form a complete two-year certification journey under the official ICAS national syllabus. Two semesters of three papers each, with examinations held nationally each June and December. Available online and in direct classroom sessions at our Purushottamanand Ashram centre.',
     learningOutcomes: [
       'Apply Ashtakavarga and Shadbala to judge planetary and chart strength',
       'Analyse Horary (Prashna), Longevity and Medical Astrology charts',
