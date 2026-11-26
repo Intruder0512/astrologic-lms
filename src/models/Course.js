@@ -81,11 +81,10 @@ const courseSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-courseSchema.pre('validate', function (next) {
+courseSchema.pre('validate', function () {
   if (this.title && !this.slug) {
     this.slug = slugify(this.title, { lower: true, strict: true });
   }
-  next();
 });
 
 courseSchema.index({ category: 1, level: 1, mode: 1, status: 1 });
