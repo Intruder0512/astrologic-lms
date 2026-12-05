@@ -36,7 +36,7 @@
     "body-parser": "^1.20.9",
     "qs": "^6.17.1",
     "follow-redirects": "^1.16.3",
-    "minimatch": "^11.0.9",
+    "minimatch": "^11.0.10",
     "brace-expansion": "^5.1.0"
   }
 }
