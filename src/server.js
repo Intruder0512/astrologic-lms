@@ -103,7 +103,7 @@ app.use(
           'https://*.analytics.google.com',
           'https://www.googletagmanager.com',
         ],
-        frameSrc: ["'self'", 'https://www.google.com'],
+        frameSrc: ["'self'", 'https://www.google.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
       },
     },
   })
@@ -193,6 +193,8 @@ app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/teacher', teacherRoutes);
+app.use('/api/content', require('./routes/contentRoutes'));
+app.get('/api/certificates/:certificateId', publicLimiter, require('./controllers/learnController').verifyCertificate);
 app.use('/api/faculty', facultyRoutes);
 
 // JSON 404 for unmatched API routes; HTML 404 for everything else (a typo'd

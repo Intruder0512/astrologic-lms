@@ -187,4 +187,27 @@ const API = {
   deleteFacultyProfile(id) {
     return this.request(`/admin/faculty/${id}`, { method: 'DELETE', auth: true });
   },
+
+  // ---- LMS (authenticated helpers used by the manage/learn pages) ----
+  authed(path, opts = {}) {
+    return this.request(path, { ...opts, auth: true });
+  },
+  // Fetch a protected file with the login token and open it in a new tab
+  async openFile(path) {
+    const win = window.open('', '_blank');
+    try {
+      const res = await fetch(this.base + path, { headers: { Authorization: `Bearer ${this.token()}` } });
+      if (!res.ok) {
+        let msg = 'Could not open the file';
+        try { msg = (await res.json()).message || msg; } catch {}
+        throw new Error(msg);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      if (win) win.location.href = url; else window.location.href = url;
+    } catch (err) {
+      if (win) win.close();
+      throw err;
+    }
+  },
 };

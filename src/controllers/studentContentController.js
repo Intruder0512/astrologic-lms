@@ -5,6 +5,9 @@ const Lesson = require('../models/Lesson');
 const LiveClass = require('../models/LiveClass');
 const LessonProgress = require('../models/LessonProgress');
 const Announcement = require('../models/Announcement');
+const Submission = require('../models/Submission');
+const Certificate = require('../models/Certificate');
+const { courseProgress } = require('../utils/courseProgress');
 
 // Helper: confirm the student is actively enrolled (approved or batch-allocated) in a course
 
@@ -31,38 +34,74 @@ const getEnrolledStudentOrFail = async (userId, courseId) => {
 // @access  Private/Student
 const getCourseContent = asyncHandler(async (req, res) => {
   const { student } = await getEnrolledStudentOrFail(req.user._id, req.params.courseId);
+  const courseId = req.params.courseId;
 
-  const modules = await CourseModule.find({ course: req.params.courseId }).sort({ order: 1 });
-  const lessons = await Lesson.find({ course: req.params.courseId })
-    .sort({ order: 1 })
+  const modules = await CourseModule.find({ course: courseId, published: { $ne: false } }).sort({ order: 1, createdAt: 1 });
+  const lessons = await Lesson.find({ course: courseId, published: { $ne: false } })
+    .sort({ order: 1, createdAt: 1 })
     .populate('liveClass', 'title scheduledStart scheduledEnd teamsJoinUrl status');
 
-  const progress = await LessonProgress.find({ student: student._id, course: req.params.courseId });
+  const [progress, submissions, certificate, overall] = await Promise.all([
+    LessonProgress.find({ student: student._id, course: courseId }),
+    Submission.find({ student: student._id, course: courseId }),
+    Certificate.findOne({ student: student._id, course: courseId }).select('certificateId'),
+    courseProgress(student._id, courseId),
+  ]);
   const progressMap = new Map(progress.map((p) => [String(p.lesson), p]));
+  const subMap = new Map(submissions.map((x) => [String(x.lesson), x]));
 
   const now = new Date();
   const modulesWithLessons = modules.map((m) => ({
     ...m.toObject(),
     lessons: lessons
       .filter((l) => String(l.module) === String(m._id))
-      .filter((l) => !l.releaseDate || new Date(l.releaseDate) <= now) // drip content gating
       .map((l) => {
         const lessonObj = l.toObject();
-        // Strip quiz answer keys from the student-facing payload
+        const locked = !!(l.releaseDate && new Date(l.releaseDate) > now);
+        if (locked) {
+          // Drip content: show that it exists and when it opens, but nothing else
+          return { _id: lessonObj._id, title: lessonObj.title, type: lessonObj.type, order: lessonObj.order, locked: true, releaseDate: lessonObj.releaseDate, completed: false };
+        }
+        // Quiz answer keys never leave the server
         if (lessonObj.quizQuestions) {
           lessonObj.quizQuestions = lessonObj.quizQuestions.map(({ correctAnswerIndex, ...q }) => q);
+        }
+        // Uploaded PDFs are fetched through the authenticated file endpoint
+        if (String(lessonObj.pdfUrl || '').startsWith('private:')) {
+          lessonObj.pdfUrl = undefined;
+          lessonObj.hasUploadedFile = true;
         }
         const p = progressMap.get(String(l._id));
         lessonObj.completed = p?.completed || false;
         lessonObj.quizScorePercentage = p?.quizScorePercentage;
+        lessonObj.quizAttempts = p?.quizAttempts || 0;
+        const sub = subMap.get(String(l._id));
+        if (sub) {
+          lessonObj.submission = {
+            status: sub.status,
+            text: sub.text,
+            hasFile: !!sub.fileUrl,
+            originalName: sub.originalName,
+            submittedAt: sub.submittedAt,
+            late: sub.late,
+            grade: sub.grade,
+            feedback: sub.feedback,
+          };
+        }
         return lessonObj;
       }),
   }));
 
-  res.json({ success: true, modules: modulesWithLessons });
+  res.json({
+    success: true,
+    modules: modulesWithLessons,
+    progress: { total: overall.total, done: overall.done, percent: overall.percent, complete: overall.complete },
+    certificateId: certificate?.certificateId || null,
+  });
 });
 
-// @desc    Mark a lesson complete (or submit quiz score)
+// @desc    Mark a reading/watching lesson complete. Quizzes and assignments complete
+//          through their own endpoints, so a student cannot award themselves a score.
 // @route   POST /api/students/me/lessons/:id/complete
 // @access  Private/Student
 const completeLesson = asyncHandler(async (req, res) => {
@@ -71,17 +110,20 @@ const completeLesson = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error('Lesson not found');
   }
+  if (['quiz', 'assignment'].includes(lesson.type)) {
+    res.status(400);
+    throw new Error(lesson.type === 'quiz' ? 'Pass the quiz to complete this lesson' : 'Submit the assignment to complete this lesson');
+  }
+  if (lesson.published === false || (lesson.releaseDate && lesson.releaseDate > new Date())) {
+    res.status(403);
+    throw new Error('This lesson is not available yet');
+  }
 
   const { student } = await getEnrolledStudentOrFail(req.user._id, lesson.course);
 
-  const update = { completed: true, completedAt: new Date() };
-  if (req.body.quizScorePercentage !== undefined) {
-    update.quizScorePercentage = req.body.quizScorePercentage;
-  }
-
   const progress = await LessonProgress.findOneAndUpdate(
     { student: student._id, lesson: lesson._id },
-    { $set: update, $setOnInsert: { course: lesson.course } },
+    { $set: { completed: true, completedAt: new Date() }, $setOnInsert: { course: lesson.course } },
     { upsert: true, new: true }
   );
 

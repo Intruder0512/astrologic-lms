@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JFHH68KFB8"></script>
+<script src="/assets/js/analytics.js"></script>
+<title>Manage Users — ICAS</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link id="fonts-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print">
+<script>document.getElementById('fonts-stylesheet').addEventListener('load',function(){this.media='all';});</script>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/assets/css/styles.css?v=20260805courseimg">
+<link rel="stylesheet" href="/assets/css/lms.css?v=20261205lms">
+</head>
+<body>
+
+<div class="site-header-sticky">
+<header class="site-header">
+  <nav class="nav">
+    <a href="/index.html" class="nav-brand">
+      <img src="/assets/logo.png" width="500" height="499" alt="Indian Council of Astrological Sciences emblem">
+      <span class="nav-brand-text">ICAS<small>Vedic Astrology Courses</small></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/courses.html">Courses</a></li>
+      <li><a href="/faculty.html">Faculty</a></li>
+      <li><a href="/astrology.html">Astrology</a></li>
+      <li><a href="/gallery.html">Gallery</a></li>
+      <li><a href="/calendar.html">Calendar</a></li>
+      <li><a href="/about.html">About Us</a></li>
+      <li><a href="/contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions" data-auth-slot></div>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+  </nav>
+</header>
+</div>
+
+<div id="gate-message" class="section" style="display:none;">
+  <div class="container text-center">
+    <span class="eyebrow">Login Required</span>
+    <h2>Log in as an admin to view this page.</h2>
+    <a href="/login.html" class="btn btn-primary">Log In</a>
+  </div>
+</div>
+<div id="lms-content" style="display:none;">
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <span class="eyebrow">Admin</span>
+    <h1 style="font-size:clamp(1.9rem,4vw,2.6rem);">Users</h1>
+    <p>Everyone with an account: students, instructors and admins.</p>
+    <div class="lms-nav" id="lms-nav"></div>
+  </div>
+</section>
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div id="user-message" class="form-message" role="status"></div>
+    <div class="lms-card">
+      <div class="lms-bar">
+        <div class="field grow"><label for="u-q">Search</label><input type="search" id="u-q" placeholder="Name, email or phone"></div>
+        <div class="field"><label for="u-role">Role</label>
+          <select id="u-role"><option value="">All roles</option><option value="student">Students</option><option value="instructor">Instructors</option><option value="admin">Admins</option></select></div>
+        <div class="field"><label for="u-status">Status</label>
+          <select id="u-status"><option value="">Any</option><option value="active">Active</option><option value="inactive">Deactivated</option></select></div>
+        <button type="button" class="btn btn-outline-light" id="u-add-toggle">Add user</button>
+        <button type="button" class="btn btn-outline-light" id="u-export">Export CSV</button>
+      </div>
+      <div class="chips" id="u-counts"></div>
+      <div id="u-add" class="u-panel" style="display:none;margin-bottom:var(--space-3);">
+        <form id="u-add-form">
+          <div class="field-row">
+            <div class="field"><label for="n-name">Full name</label><input id="n-name" required></div>
+            <div class="field"><label for="n-email">Email</label><input id="n-email" type="email" required></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="n-phone">Phone</label><input id="n-phone" type="tel"></div>
+            <div class="field"><label for="n-role">Role</label>
+              <select id="n-role"><option value="student">Student</option><option value="instructor">Instructor</option><option value="admin">Admin</option></select></div>
+          </div>
+          <div class="field"><label for="n-pass">Temporary password (min 6 characters)</label><input id="n-pass" type="text" minlength="6" required autocomplete="off"></div>
+          <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+      </div>
+      <div id="u-list"><p class="form-note">Loading users…</p></div>
+      <div class="pager"><button type="button" class="btn btn-outline-light btn-sm" id="u-prev">Previous</button><span id="u-page"></span><button type="button" class="btn btn-outline-light btn-sm" id="u-next">Next</button></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> ICAS. All rights reserved.</span>
+      <div class="social-icons">
+        <a href="https://www.facebook.com/profile.php?id=61591600125599" target="_blank" rel="noopener" aria-label="ICAS on Facebook" class="social-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.45h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94Z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/icaslucknowchapter/" target="_blank" rel="noopener" aria-label="ICAS on Instagram" class="social-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/api.js?v=20261205lms"></script>
+<script src="/assets/js/main.js?v=20260805courseimg"></script>
+<script src="/assets/js/lms-common.js?v=20261205lms"></script>
+<script src="/assets/js/page-manage-users.js?v=20261205lms"></script>
+</body>
+</html>

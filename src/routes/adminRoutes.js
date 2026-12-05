@@ -35,6 +35,8 @@ const {
 
 const uploadFacultyPhoto = require('../middleware/uploadFacultyPhoto');
 
+const users = require('../controllers/userAdminController');
+
 const router = express.Router();
 
 // All admin routes require authentication + admin role
@@ -54,6 +56,13 @@ router.delete('/courses/:id', archiveCourse);
 router.post('/batches', createBatch);
 
 // Students / Admissions
+router.get('/users', users.listUsers);
+router.post('/users', users.createUser);
+router.put('/users/:id', users.updateUser);
+router.post('/users/:id/reset-password', users.resetUserPassword);
+router.post('/users/:id/enroll', users.enrollUser);
+router.put('/users/:id/enrollment', users.setEnrollmentStatus);
+
 router.get('/students', getStudents);
 router.put('/students/:id/review', reviewAdmission);
 router.put('/students/:id/allocate-batch', allocateBatch);

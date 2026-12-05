@@ -39,6 +39,7 @@ const lessonSchema = new mongoose.Schema(
     assignmentInstructions: String,
     assignmentDueDate: Date,
 
+    published: { type: Boolean, default: true }, // hidden lessons are invisible to students
     releaseDate: Date, // optional drip-content date; null = available immediately on enrollment
   },
   { timestamps: true }

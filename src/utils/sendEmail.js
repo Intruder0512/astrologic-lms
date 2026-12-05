@@ -44,6 +44,10 @@ const formatDateTime = (date) =>
     timeZone: 'Asia/Kolkata',
   }) + ' IST';
 
+// Escape user-supplied text before placing it in an HTML email
+const esc = (v) =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // Pre-built templates matching Section 6.2 admission workflow touchpoints
 const emailTemplates = {
   registrationReceived: (name, courseName) => ({
@@ -101,10 +105,10 @@ const emailTemplates = {
   }),
   announcementPosted: (name, courseName, announcement) => ({
     subject: `${courseName}: ${announcement.title}`,
-    html: `<p>Dear ${name},</p>
-      <p><strong>${announcement.title}</strong></p>
-      <p>${announcement.message}</p>
-      <p style="color:#888;font-size:0.85em;">Posted for ${courseName}</p>
+    html: `<p>Dear ${esc(name)},</p>
+      <p><strong>${esc(announcement.title)}</strong></p>
+      <p>${esc(announcement.message).replace(/\n/g, '<br/>')}</p>
+      <p style="color:#888;font-size:0.85em;">Posted for ${esc(courseName)}</p>
       <p>Warm regards,<br/>ICAS</p>`,
   }),
 };

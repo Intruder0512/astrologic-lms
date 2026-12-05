@@ -6,6 +6,7 @@ const courseModuleSchema = new mongoose.Schema(
     title: { type: String, required: true },
     description: String,
     order: { type: Number, default: 0 },
+    published: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

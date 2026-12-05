@@ -7,7 +7,8 @@ const lessonProgressSchema = new mongoose.Schema(
     course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
     completed: { type: Boolean, default: false },
     completedAt: Date,
-    quizScorePercentage: Number, // for quiz-type lessons
+    quizScorePercentage: Number, // best score, for quiz-type lessons
+    quizAttempts: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

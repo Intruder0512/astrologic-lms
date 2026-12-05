@@ -66,7 +66,10 @@ function renderDashboard(data) {
           <div class="form-note" style="margin:0.2em 0 0;">${e.batch ? escDash(e.batch.batchName) : 'No batch allocated yet'}</div>
           <div class="form-note" style="margin:0.1em 0 0;">${teacherNames.length ? 'Teacher: ' + escDash(teacherNames.join(', ')) : 'Teacher not yet assigned'}</div>
         </div>
-        <span class="status-pill status-${escDash(e.status)}">${escDash(e.status)}</span>
+        <span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+          ${e.status === 'active' && e.course?._id && ['approved', 'batch_allocated'].includes(data.admissionStatus) ? `<a class="btn btn-primary btn-sm" href="/learn.html?course=${encodeURIComponent(e.course._id)}">Open course</a>` : ''}
+          <span class="status-pill status-${escDash(e.status)}">${escDash(e.status)}</span>
+        </span>
       </div>
     `;
       })

@@ -10,5 +10,11 @@ Disallow: /dashboard.html
 Disallow: /teacher-dashboard.html
 Disallow: /admin-dashboard.html
 Disallow: /calendar.html
+Disallow: /manage-users.html
+Disallow: /manage-content.html
+Disallow: /manage-reports.html
+Disallow: /learn.html
+Disallow: /certificate.html
+Disallow: /verify.html
 
 Sitemap: https://icaslucknow.com/sitemap.xml

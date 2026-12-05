@@ -4,3 +4,5 @@ src/uploads/documents/*
 !src/uploads/documents/.gitkeep
 *.log
 .DS_Store
+src/private/*
+!src/private/.gitkeep
