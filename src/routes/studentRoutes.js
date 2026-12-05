@@ -31,6 +31,7 @@ router.post('/me/lessons/:id/complete', completeLesson);
 router.post('/me/lessons/:id/quiz', learn.submitQuiz);
 router.post('/me/lessons/:id/assignment', uploadAssignment.single('file'), learn.submitAssignment);
 router.get('/me/lessons/:id/file', learn.getLessonFile);
+router.get('/me/lessons/:id/video-url', learn.getVideoUrl);
 router.get('/me/lessons/:id/my-submission-file', learn.getMySubmissionFile);
 router.get('/me/courses/:courseId/certificate', learn.getCertificate);
 router.get('/me/calendar', getMyCalendar);

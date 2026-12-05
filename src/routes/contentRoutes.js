@@ -19,6 +19,10 @@ router.put('/lessons/:id', c.updateLesson);
 router.delete('/lessons/:id', c.deleteLesson);
 router.post('/lessons/:id/pdf', uploadMaterial.single('file'), c.uploadLessonPdf);
 router.get('/lessons/:id/file', g.getLessonFileStaff);
+router.get('/storage-status', c.storageStatus);
+router.post('/lessons/:id/video-upload', c.requestVideoUpload);
+router.post('/lessons/:id/video-complete', c.completeVideoUpload);
+router.get('/lessons/:id/video-url', c.getVideoUrlStaff);
 
 router.get('/courses/:courseId/announcements', c.listAnnouncements);
 router.post('/announcements', c.postAnnouncement);

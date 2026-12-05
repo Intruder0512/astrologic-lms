@@ -24,6 +24,8 @@ const lessonSchema = new mongoose.Schema(
 
     // type: video
     videoUrl: String,
+    videoKey: String, // object key in the private R2 bucket (uploaded video)
+    videoName: String,
     // type: pdf
     pdfUrl: String,
     // type: text

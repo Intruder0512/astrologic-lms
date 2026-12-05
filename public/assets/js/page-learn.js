@@ -63,7 +63,8 @@
     let body = '';
     if (l.type === 'video') {
       const embed = LMS.embedUrl(l.videoUrl);
-      if (embed) body = `<div class="video-frame"><iframe src="${esc(embed)}" title="${esc(l.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+      if (l.hasUploadedVideo) body = '<video id="lesson-video" class="lesson-video" controls controlsList="nodownload" playsinline preload="metadata"></video><p class="form-note" id="video-note">Loading video…</p>';
+      else if (embed) body = `<div class="video-frame"><iframe src="${esc(embed)}" title="${esc(l.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
       else if (LMS.safeHttp(l.videoUrl)) body = `<p><a class="btn btn-primary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a></p>`;
       else body = '<p class="form-note">The video link for this lesson is not available.</p>';
     } else if (l.type === 'pdf') {
@@ -89,6 +90,19 @@
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:var(--space-3);align-items:center;">
         ${canMark ? (l.completed ? '<span class="chip good">Completed</span>' : '<button type="button" class="btn btn-primary" data-act="complete">Mark as complete</button>') : (l.completed ? '<span class="chip good">Completed</span>' : '')}
         ${nxt ? '<button type="button" class="btn btn-outline-light" data-act="next">Next lesson</button>' : ''}</div>`;
+    if (l.type === 'video' && l.hasUploadedVideo) loadUploadedVideo(l._id);
+  }
+
+  async function loadUploadedVideo(id) {
+    const note = $('video-note');
+    try {
+      const { url } = await API.authed(`/students/me/lessons/${id}/video-url`);
+      const el = $('lesson-video');
+      if (!el || !current || current._id !== id) return;
+      el.src = url;
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      if (note) note.remove();
+    } catch (err) { if (note) note.textContent = err.message; }
   }
 
   function quizHtml(l) {

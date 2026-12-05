@@ -66,6 +66,11 @@ const getCourseContent = asyncHandler(async (req, res) => {
         if (lessonObj.quizQuestions) {
           lessonObj.quizQuestions = lessonObj.quizQuestions.map(({ correctAnswerIndex, ...q }) => q);
         }
+        // Uploaded videos are streamed through short-lived signed links, never by raw key
+        if (lessonObj.videoKey) {
+          lessonObj.videoKey = undefined;
+          lessonObj.hasUploadedVideo = true;
+        }
         // Uploaded PDFs are fetched through the authenticated file endpoint
         if (String(lessonObj.pdfUrl || '').startsWith('private:')) {
           lessonObj.pdfUrl = undefined;

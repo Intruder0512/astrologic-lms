@@ -10,6 +10,7 @@ const Course = require('../models/Course');
 const User = require('../models/User');
 const { courseProgress } = require('../utils/courseProgress');
 const { sendPrivateFile } = require('../utils/privateFiles');
+const r2 = require('../utils/r2');
 
 const fail = (res, code, msg) => {
   res.status(code);
@@ -126,6 +127,13 @@ const getLessonFile = asyncHandler(async (req, res) => {
   sendPrivateFile(res, 'materials', lesson.pdfUrl.slice(8), `${lesson.title}.pdf`);
 });
 
+// @route GET /api/students/me/lessons/:id/video-url   (signed, expires in 4 hours)
+const getVideoUrl = asyncHandler(async (req, res) => {
+  const { lesson } = await openableLesson(req.params.id, req.user._id);
+  if (!lesson.videoKey) fail(res, 404, 'No uploaded video on this lesson');
+  res.json({ success: true, url: await r2.signDownload(lesson.videoKey), expiresInSeconds: 4 * 3600 });
+});
+
 // @route GET /api/students/me/lessons/:id/my-submission-file
 const getMySubmissionFile = asyncHandler(async (req, res) => {
   const student = await Student.findOne({ user: req.user._id });
@@ -178,6 +186,7 @@ module.exports = {
   submitQuiz,
   submitAssignment,
   getLessonFile,
+  getVideoUrl,
   getMySubmissionFile,
   getCertificate,
   verifyCertificate,

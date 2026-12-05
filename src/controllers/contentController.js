@@ -8,6 +8,7 @@ const Submission = require('../models/Submission');
 const Announcement = require('../models/Announcement');
 const Student = require('../models/Student');
 const { sendEmail, emailTemplates } = require('../utils/sendEmail');
+const r2 = require('../utils/r2');
 
 const LESSON_TYPES = ['video', 'pdf', 'live_class', 'quiz', 'assignment', 'text', 'link'];
 
@@ -160,8 +161,9 @@ const deleteModule = asyncHandler(async (req, res) => {
     throw new Error('Module not found');
   }
   await assertCanManage(module.course, req.user);
-  const lessons = await Lesson.find({ module: module._id }).select('_id');
+  const lessons = await Lesson.find({ module: module._id }).select('_id videoKey');
   const ids = lessons.map((l) => l._id);
+  await Promise.all(lessons.map((l) => r2.removeObject(l.videoKey)));
   await Promise.all([
     LessonProgress.deleteMany({ lesson: { $in: ids } }),
     Submission.deleteMany({ lesson: { $in: ids } }),
@@ -207,6 +209,7 @@ const deleteLesson = asyncHandler(async (req, res) => {
     throw new Error('Lesson not found');
   }
   await assertCanManage(lesson.course, req.user);
+  await r2.removeObject(lesson.videoKey);
   await Promise.all([
     LessonProgress.deleteMany({ lesson: lesson._id }),
     Submission.deleteMany({ lesson: lesson._id }),
@@ -232,6 +235,77 @@ const uploadLessonPdf = asyncHandler(async (req, res) => {
   lesson.type = 'pdf';
   await lesson.save();
   res.json({ success: true, lesson });
+});
+
+// @desc  Step 1 of a video upload: get a short-lived signed URL the browser uploads to directly
+// @route POST /api/content/lessons/:id/video-upload   { contentType, size, name }
+const requestVideoUpload = asyncHandler(async (req, res) => {
+  const lesson = await Lesson.findById(req.params.id);
+  if (!lesson) {
+    res.status(404);
+    throw new Error('Lesson not found');
+  }
+  await assertCanManage(lesson.course, req.user);
+  const ext = r2.VIDEO_TYPES[req.body.contentType];
+  if (!ext) {
+    res.status(400);
+    throw new Error('Upload an MP4, WebM or MOV video');
+  }
+  const size = Number(req.body.size);
+  if (!Number.isFinite(size) || size <= 0 || size > r2.MAX_VIDEO_BYTES) {
+    res.status(400);
+    throw new Error('Video must be smaller than 2 GB');
+  }
+  const key = r2.newVideoKey(lesson.course, lesson._id, ext);
+  const uploadUrl = await r2.signUpload(key, req.body.contentType);
+  res.json({ success: true, uploadUrl, key, contentType: req.body.contentType });
+});
+
+// @desc  Step 2: confirm the upload landed in R2, then attach it to the lesson
+// @route POST /api/content/lessons/:id/video-complete   { key, name }
+const completeVideoUpload = asyncHandler(async (req, res) => {
+  const lesson = await Lesson.findById(req.params.id);
+  if (!lesson) {
+    res.status(404);
+    throw new Error('Lesson not found');
+  }
+  await assertCanManage(lesson.course, req.user);
+  const key = String(req.body.key || '');
+  // The key must be one issued for THIS lesson
+  if (!r2.isVideoKey(key) || !key.startsWith(`videos/${lesson.course}/${lesson._id}/`)) {
+    res.status(400);
+    throw new Error('Invalid upload');
+  }
+  const info = await r2.objectInfo(key);
+  if (!info) {
+    res.status(400);
+    throw new Error('The video did not finish uploading. Please try again.');
+  }
+  const previous = lesson.videoKey;
+  lesson.videoKey = key;
+  lesson.videoName = String(req.body.name || '').slice(0, 200);
+  lesson.type = 'video';
+  lesson.videoUrl = '';
+  await lesson.save();
+  if (previous && previous !== key) await r2.removeObject(previous);
+  res.json({ success: true, lesson });
+});
+
+// @desc  Staff preview of an uploaded video
+// @route GET /api/content/lessons/:id/video-url
+const getVideoUrlStaff = asyncHandler(async (req, res) => {
+  const lesson = await Lesson.findById(req.params.id);
+  if (!lesson?.videoKey) {
+    res.status(404);
+    throw new Error('No uploaded video on this lesson');
+  }
+  await assertCanManage(lesson.course, req.user);
+  res.json({ success: true, url: await r2.signDownload(lesson.videoKey) });
+});
+
+// @route GET /api/content/storage-status  (does the server have R2 settings?)
+const storageStatus = asyncHandler(async (req, res) => {
+  res.json({ success: true, videoUploads: r2.isConfigured() });
 });
 
 // @desc  Persist drag/arrow ordering. Body: { modules: [moduleId...], lessons: { moduleId: [lessonId...] } }
@@ -324,6 +398,10 @@ module.exports = {
   updateLesson,
   deleteLesson,
   uploadLessonPdf,
+  requestVideoUpload,
+  completeVideoUpload,
+  getVideoUrlStaff,
+  storageStatus,
   reorder,
   getBatches,
   postAnnouncement,

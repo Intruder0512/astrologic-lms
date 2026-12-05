@@ -2,7 +2,7 @@
   const esc = LMS.esc;
   const $ = (id) => document.getElementById(id);
   const msg = (t, k) => LMS.msg($('c-message'), t, k);
-  let courseId = '', modules = [];
+  let courseId = '', modules = [], videoStorage = false;
   const TYPES = { video: 'Video', pdf: 'PDF', text: 'Reading', link: 'Link', quiz: 'Quiz', assignment: 'Assignment', live_class: 'Live class' };
 
   async function loadOutline() {
@@ -19,6 +19,7 @@
     if (l.published === false) c.push('<span class="chip warn">Hidden</span>');
     if (l.releaseDate && new Date(l.releaseDate) > new Date()) c.push(`<span class="chip gold">Opens ${LMS.fmtDate(l.releaseDate)}</span>`);
     if (l.type === 'quiz') c.push(`<span class="chip">${(l.quizQuestions || []).length} questions</span>`);
+    if (l.videoKey) c.push('<span class="chip good">Video uploaded</span>');
     if (l.type === 'pdf' && String(l.pdfUrl || '').startsWith('private:')) c.push('<span class="chip good">File uploaded</span>');
     return c.join(' ');
   }
@@ -121,7 +122,11 @@
         <div class="field"><label for="l-type">Type</label><select id="l-type" ${t === 'live_class' ? 'disabled' : ''}>${typeOptions.map(([k, v]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       </div>
       <div class="t-block" data-for="video"><div class="field"><label for="l-video">Video link</label><input id="l-video" type="url" placeholder="https://www.youtube.com/watch?v=…" value="${esc(l?.videoUrl || '')}">
-        <p class="form-note">Paste a YouTube or Vimeo link. Use <strong>Unlisted</strong> on YouTube so it does not appear in search. Anyone with the link can still watch it, so private file uploads will be added later.</p></div></div>
+        <p class="form-note">Paste a YouTube or Vimeo link. Use <strong>Unlisted</strong> on YouTube so it does not appear in search. Anyone with the link can still watch it, so for private classes upload the file below instead.</p></div>
+        <div class="field"><label for="l-video-file">Or upload a video file (MP4, WebM or MOV, up to 2 GB)</label>
+          <input id="l-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" ${videoStorage ? '' : 'disabled'}>
+          <progress id="l-video-prog" max="100" value="0" style="display:none;width:100%;margin-top:.4em;"></progress>
+          <p class="form-note" id="l-video-note">${!videoStorage ? 'Video uploads are not set up yet on the server.' : l?.videoKey ? 'A video is already uploaded' + (l.videoName ? ' (' + esc(l.videoName) + ')' : '') + '. Choosing a new file replaces it.' : 'Uploaded videos are private: only students enrolled in this course can watch them. Keep this page open until the upload finishes.'}</p></div></div>
       <div class="t-block" data-for="pdf"><div class="field"><label for="l-pdf">PDF link (optional)</label><input id="l-pdf" type="url" placeholder="https://…" value="${esc(String(l?.pdfUrl || '').startsWith('private:') ? '' : l?.pdfUrl || '')}"></div>
         <div class="field"><label for="l-pdf-file">Or upload a PDF (max 15 MB)</label><input id="l-pdf-file" type="file" accept="application/pdf,.pdf">
         <p class="form-note">${String(l?.pdfUrl || '').startsWith('private:') ? 'A file is already uploaded. Choosing a new one replaces it.' : 'Uploaded PDFs are visible only to enrolled students.'}</p></div></div>
@@ -155,6 +160,28 @@
     document.querySelectorAll('#les-form .t-block').forEach((b) => { b.style.display = b.dataset.for === t ? 'block' : 'none'; });
   }
 
+  function putWithProgress(url, file, contentType, onProgress) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', url);
+      x.setRequestHeader('Content-Type', contentType);
+      x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+      x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(`Upload was refused (${x.status}). Check the bucket CORS settings.`)));
+      x.onerror = () => reject(new Error('Upload failed. Check your connection and the bucket CORS settings, then try again.'));
+      x.send(file);
+    });
+  }
+
+  async function uploadVideo(lessonId, file) {
+    const prog = $('l-video-prog'), note = $('l-video-note');
+    prog.style.display = 'block'; prog.value = 0;
+    const ct = file.type || 'video/mp4';
+    const { uploadUrl, key } = await API.authed(`/content/lessons/${lessonId}/video-upload`, { method: 'POST', body: { contentType: ct, size: file.size, name: file.name } });
+    note.textContent = 'Uploading… keep this page open.';
+    await putWithProgress(uploadUrl, file, ct, (p) => { prog.value = p; note.textContent = `Uploading… ${p}%`; });
+    await API.authed(`/content/lessons/${lessonId}/video-complete`, { method: 'POST', body: { key, name: file.name } });
+  }
+
   async function saveLesson(ev) {
     ev.preventDefault();
     const f = $('les-form');
@@ -176,6 +203,11 @@
       if (f.dataset.les) lesson = (await API.authed(`/content/lessons/${f.dataset.les}`, { method: 'PUT', body })).lesson;
       else lesson = (await API.authed(`/content/modules/${f.dataset.mod}/lessons`, { method: 'POST', body })).lesson;
       const file = t === 'pdf' && $('l-pdf-file').files[0];
+      const vfile = t === 'video' && $('l-video-file') && $('l-video-file').files[0];
+      if (vfile) {
+        $('les-form').querySelector('button[type=submit]').disabled = true;
+        try { await uploadVideo(lesson._id, vfile); } catch (e) { msg(`The lesson was saved, but the video did not upload: ${e.message}`, 'error'); loadOutline(); $('les-form').querySelector('button[type=submit]').disabled = false; return; }
+      }
       if (file) {
         const fd = new FormData();
         fd.append('file', file);
@@ -235,6 +267,7 @@
 
   LMS.gate(['admin', 'instructor'], async (user) => {
     LMS.renderNav(user, 'content');
+    try { videoStorage = (await API.authed('/content/storage-status')).videoUploads; } catch {}
     const { courses } = await API.authed('/content/courses');
     if (!courses.length) { $('c-course').innerHTML = '<option value="">No courses assigned to you yet</option>'; $('c-outline').innerHTML = '<p class="form-note">Ask the admin to assign you to a course.</p>'; return; }
     $('c-course').innerHTML = courses.map((c) => `<option value="${esc(c._id)}">${esc(c.title)}</option>`).join('');

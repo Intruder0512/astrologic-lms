@@ -102,7 +102,9 @@ app.use(
           'https://*.google-analytics.com',
           'https://*.analytics.google.com',
           'https://www.googletagmanager.com',
+          'https://*.r2.cloudflarestorage.com', // direct video uploads from the course builder
         ],
+        mediaSrc: ["'self'", 'https://*.r2.cloudflarestorage.com', 'blob:'],
         frameSrc: ["'self'", 'https://www.google.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
       },
     },
