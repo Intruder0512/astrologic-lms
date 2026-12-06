@@ -6,8 +6,9 @@ const MAX_RETRY_DELAY_MS = 30000;
 
 // Fail fast instead of silently queuing operations for up to 10s (Mongoose's
 // default buffering behavior) when the DB is down - paired with the
-// requireDb middleware, this means requests get a clear 503 immediately
-// instead of hanging.
+// requireDb middleware, this means requests get a clear 503 instead of
+// hanging (requireDb waits only while a connection is being set up, e.g.
+// right after Hostinger wakes the app from idle).
 mongoose.set('bufferCommands', false);
 
 // Hostinger's MongoDB Atlas connector auto-injects the connection string as an
