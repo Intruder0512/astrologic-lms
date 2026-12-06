@@ -28,6 +28,7 @@ router.get('/me/dashboard', getMyDashboard);
 // Phase 2: course content, progress, calendar, announcements
 router.get('/me/courses/:courseId/content', getCourseContent);
 router.post('/me/lessons/:id/complete', completeLesson);
+router.get('/me/courses', learn.getMyCourses);
 router.post('/me/lessons/:id/quiz', learn.submitQuiz);
 router.post('/me/lessons/:id/assignment', uploadAssignment.single('file'), learn.submitAssignment);
 router.get('/me/lessons/:id/file', learn.getLessonFile);

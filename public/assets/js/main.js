@@ -24,7 +24,7 @@ function renderAuthState() {
 
   if (API.isLoggedIn()) {
     const user = API.getUser();
-    const dashboardUrls = { instructor: '/teacher-dashboard.html', admin: '/admin-dashboard.html', student: '/dashboard.html' };
+    const dashboardUrls = { instructor: '/teacher-dashboard.html', admin: '/admin-dashboard.html', student: '/learn.html' };
     const dashboardUrl = dashboardUrls[user?.role] || '/dashboard.html';
     slot.innerHTML = `
       <a href="${dashboardUrl}" class="btn btn-outline-light">${escapeHtml(user?.name?.split(' ')[0] || 'My Account')}</a>

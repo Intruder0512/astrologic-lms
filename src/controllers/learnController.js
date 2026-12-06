@@ -47,6 +47,33 @@ const openableLesson = async (lessonId, userId) => {
   return { lesson, student };
 };
 
+// @desc   "My courses": every active enrollment with live progress (the student home)
+// @route  GET /api/students/me/courses
+const getMyCourses = asyncHandler(async (req, res) => {
+  const student = await Student.findOne({ user: req.user._id })
+    .populate('enrollments.course', 'title slug')
+    .populate('enrollments.batch', 'batchName startDate');
+  const admitted = !!student && ['approved', 'batch_allocated'].includes(student.admissionStatus);
+  const active = admitted ? student.enrollments.filter((e) => e.status === 'active' && e.course) : [];
+  const courses = await Promise.all(
+    active.map(async (e) => {
+      const p = await courseProgress(student._id, e.course._id);
+      const cert = await Certificate.findOne({ student: student._id, course: e.course._id }).select('certificateId');
+      return {
+        courseId: e.course._id,
+        title: e.course.title,
+        batch: e.batch?.batchName || null,
+        done: p.done,
+        total: p.total,
+        percent: p.percent,
+        complete: p.complete,
+        certificateId: cert?.certificateId || null,
+      };
+    })
+  );
+  res.json({ success: true, admissionStatus: student?.admissionStatus || null, courses });
+});
+
 // @route POST /api/students/me/lessons/:id/quiz   { answers: [index|null, ...] }
 const submitQuiz = asyncHandler(async (req, res) => {
   const { lesson, student } = await openableLesson(req.params.id, req.user._id);
@@ -183,6 +210,7 @@ const verifyCertificate = asyncHandler(async (req, res) => {
 
 module.exports = {
   requireEnrollment,
+  getMyCourses,
   submitQuiz,
   submitAssignment,
   getLessonFile,

@@ -9,11 +9,24 @@
 
   async function showPicker() {
     $('l-wrap').style.display = 'none';
-    const d = await API.myDashboard();
-    const active = (d.enrollments || []).filter((e) => e.status === 'active' && e.course && ['approved', 'batch_allocated'].includes(d.admissionStatus));
-    $('l-picker').innerHTML = active.length
-      ? `<div class="grid-2" style="display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${active.map((e) => `<a class="lms-card" style="text-decoration:none;color:inherit;" href="/learn.html?course=${esc(e.course._id)}"><h3>${esc(e.course.title)}</h3><p class="form-note" style="margin:0;">${e.batch ? esc(e.batch.batchName) : 'No batch yet'}</p><span class="btn btn-primary btn-sm" style="margin-top:.8em;">Open course</span></a>`).join('')}</div>`
-      : '<div class="lms-card"><p>Your course will appear here once your admission is approved and you are enrolled. Check your <a href="/dashboard.html">dashboard</a> for your admission status.</p></div>';
+    $('l-title').textContent = 'My courses';
+    const d = await API.authed('/students/me/courses');
+    if (!d.courses.length) {
+      // Not admitted/enrolled yet: the admission page is the useful place to be
+      if (!location.search.includes('stay')) { location.replace('/dashboard.html'); return; }
+      $('l-picker').innerHTML = '<div class="lms-card"><p>Your course will appear here once your admission is approved and you are enrolled. Check your <a href="/dashboard.html">admission page</a> for your status.</p></div>';
+      return;
+    }
+    $('l-picker').innerHTML = `<div style="display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">${d.courses.map((c) => `
+      <div class="lms-card" style="margin:0;display:flex;flex-direction:column;gap:.6rem;">
+        <span class="eyebrow" style="margin:0;">${c.batch ? esc(c.batch) : 'Course'}</span>
+        <h3 style="margin:0;">${esc(c.title)}</h3>
+        <div class="bar" aria-hidden="true"><i style="width:${c.percent}%"></i></div>
+        <div class="u-sub">${c.done} of ${c.total} lessons · ${c.percent}%</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto;">
+          <a class="btn btn-primary btn-sm" href="/learn.html?course=${encodeURIComponent(c.courseId)}">${c.done ? 'Continue' : 'Start'}</a>
+          ${c.complete ? `<a class="btn btn-outline-light btn-sm" href="/certificate.html?course=${encodeURIComponent(c.courseId)}">Certificate</a>` : ''}
+        </div></div>`).join('')}</div>`;
   }
 
   async function load(keep) {
