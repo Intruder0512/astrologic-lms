@@ -108,7 +108,7 @@ async function loadUpcomingClassesWidget() {
       <div style="padding:0.6em 0;border-bottom:1px dotted var(--line-on-light);">
         <strong style="font-size:0.88rem;">${escDash(c.title)}</strong>
         <div class="form-note" style="margin:0.2em 0 0;">${new Date(c.scheduledStart).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}</div>
-        ${c.teamsJoinUrl ? `<a href="${c.teamsJoinUrl}" target="_blank" rel="noopener" style="font-size:0.78rem;color:var(--vermillion);">Join on Teams &rarr;</a>` : ''}
+        ${c.teamsJoinUrl ? `<a href="${c.teamsJoinUrl}" target="_blank" rel="noopener" style="font-size:0.78rem;color: var(--accent-text);">Join on Teams &rarr;</a>` : ''}
       </div>
     `
       )

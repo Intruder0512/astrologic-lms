@@ -140,12 +140,12 @@ async function loadCoursesInto(targetSelector, params = {}, limit) {
     if (limit) courses = courses.slice(0, limit);
 
     if (!courses.length) {
-      target.innerHTML = `<div class="course-empty">No courses match right now. New batches are announced regularly — check back soon, or <a href="/contact.html" style="color:var(--vermillion);border-bottom:1px solid var(--vermillion);">send us an enquiry</a>.</div>`;
+      target.innerHTML = `<div class="course-empty">No courses match right now. New batches are announced regularly — check back soon, or <a href="/contact.html" style="color: var(--accent-text);border-bottom:1px solid var(--vermillion);">send us an enquiry</a>.</div>`;
       return;
     }
     target.innerHTML = courses.map(courseCardHtml).join('');
   } catch (err) {
-    target.innerHTML = `<div class="course-empty">Courses are temporarily unavailable. Please refresh in a moment, or <a href="/contact.html" style="color:var(--vermillion);border-bottom:1px solid var(--vermillion);">reach out directly</a>.</div>`;
+    target.innerHTML = `<div class="course-empty">Courses are temporarily unavailable. Please refresh in a moment, or <a href="/contact.html" style="color: var(--accent-text);border-bottom:1px solid var(--vermillion);">reach out directly</a>.</div>`;
   }
 }
 

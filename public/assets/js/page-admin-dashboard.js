@@ -276,7 +276,7 @@ function studentDetailHtml(s) {
       <ul style="margin:0 0 0.8em; padding-left:1.2em; font-size:0.85rem;">
         ${s.documents?.length ? s.documents.map(doc).join('') : '<li class="form-note">None uploaded</li>'}
       </ul>
-      ${s.rejectionReason ? `<p class="form-note" style="color:var(--burgundy);">Note: ${escA(s.rejectionReason)}</p>` : ''}
+      ${s.rejectionReason ? `<p class="form-note" style="color: var(--accent-text);">Note: ${escA(s.rejectionReason)}</p>` : ''}
       ${!FINAL_STATUSES.includes(s.admissionStatus) ? `
         <div style="display:flex; gap:0.4em; margin-top:0.6em;">
           <button class="btn btn-primary" style="font-size:0.7rem; padding:0.5em 0.9em;" data-action="approve">Approve</button>
@@ -376,7 +376,7 @@ async function loadFacultyList() {
           <div style="display:flex;gap:0.4em;">
             <button class="btn btn-outline-light" style="font-size:0.65rem;padding:0.4em 0.7em;" data-action="toggle-publish">${f.status === 'published' ? 'Unpublish' : 'Publish'}</button>
             <button class="btn btn-outline-light" style="font-size:0.65rem;padding:0.4em 0.7em;" data-action="edit">Edit</button>
-            <button class="btn btn-outline-light" style="font-size:0.65rem;padding:0.4em 0.7em;color:var(--burgundy);" data-action="delete">Delete</button>
+            <button class="btn btn-outline-light" style="font-size:0.65rem;padding:0.4em 0.7em;color: var(--accent-text);" data-action="delete">Delete</button>
           </div>
         </div>
       `

@@ -111,10 +111,10 @@ async function loadUpcomingClasses() {
           </div>
           <div style="display:flex;flex-direction:column;gap:0.3em;">
             <button class="btn btn-outline-light" style="font-size:0.68rem;padding:0.4em 0.8em;" data-action="attendance">Attendance</button>
-            <button class="btn btn-outline-light" style="font-size:0.68rem;padding:0.4em 0.8em;color:var(--vermillion);" data-action="cancel">Cancel</button>
+            <button class="btn btn-outline-light" style="font-size:0.68rem;padding:0.4em 0.8em;color: var(--accent-text);" data-action="cancel">Cancel</button>
           </div>
         </div>
-        ${c.teamsJoinUrl ? `<a href="${c.teamsJoinUrl}" target="_blank" rel="noopener" class="form-note" style="color:var(--vermillion);">Teams link &rarr;</a>` : '<span class="form-note">No Teams link (Microsoft integration not configured)</span>'}
+        ${c.teamsJoinUrl ? `<a href="${c.teamsJoinUrl}" target="_blank" rel="noopener" class="form-note" style="color: var(--accent-text);">Teams link &rarr;</a>` : '<span class="form-note">No Teams link (Microsoft integration not configured)</span>'}
         <div class="roster-list" data-roster></div>
       </div>
     `
