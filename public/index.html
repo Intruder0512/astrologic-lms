@@ -29,11 +29,12 @@
 <link rel="icon" href="/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link id="fonts-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind:wght@500;600&display=swap">
+<link id="fonts-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind:wght@500;600&display=swap" rel="stylesheet" media="print">
 <script>document.getElementById('fonts-stylesheet').addEventListener('load',function(){this.media='all';});</script>
-<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind:wght@500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/assets/css/styles.css?v=20260805courseimg">
+<link rel="stylesheet" href="/assets/css/observatory.css?v=20261228obs">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -161,6 +162,42 @@
     <div class="hero-emblem">
       <img src="/assets/logo.png" width="500" height="499" alt="ICAS emblem — twelve houses of the zodiac around the Om">
     </div>
+  </div>
+</section>
+
+<section class="obs" id="observatory" aria-labelledby="obs-title">
+  <div class="container">
+    <span class="o-eyebrow">काल दर्शन · Kaal Darshan · a look at time</span>
+    <h2 class="o-title" id="obs-title">Learn the sky the way it <em>moves</em></h2>
+    <p class="o-lede">Drag to turn the mandala. Tap a graha to see what it governs. Slow time down or speed it up and watch the nodes Rahu and Ketu travel backwards.</p>
+    <div class="stage">
+      <div class="canvas-box" id="box">
+        <canvas id="gl" aria-label="Interactive 3D model of the nine grahas orbiting inside the twelve rashis"></canvas>
+        <div id="tags"></div>
+        <div class="hint">Drag to rotate</div>
+        <div class="controls">
+          <button type="button" id="pause" aria-pressed="false">Pause</button>
+          <label for="speed">Time</label>
+          <input type="range" id="speed" min="0" max="4" step="0.1" value="1">
+        </div>
+      </div>
+      <aside class="panel" aria-live="polite" id="panel">
+        <div class="deva" id="p-deva"></div>
+        <h2 id="p-name"></h2>
+        <div class="day" id="p-day"></div>
+        <p id="p-text" style="margin:0"></p>
+        <dl>
+          <div><dt>Governs</dt><dd id="p-gov"></dd></div>
+          <div><dt>Rules</dt><dd id="p-rules"></dd></div>
+        </dl>
+        <p class="note">Orbit sizes and speeds are illustrative, drawn for learning rather than to scale.</p>
+      </aside>
+    </div>
+    <div class="sec-head">
+      <h2>The twelve houses</h2>
+      <p>Every chart is read through these twelve bhavas. Hover to tilt each tile.</p>
+    </div>
+    <div class="grid-12" id="bhava-grid"></div>
   </div>
 </section>
 
@@ -396,6 +433,8 @@
 <script src="/assets/js/api.js?v=20260805courseimg"></script>
 <script src="/assets/js/main.js?v=20261206shell"></script>
 <script src="/assets/js/page-home.js?v=20260805courseimg"></script>
+<script src="/assets/js/three.r128.min.js?v=r128" defer></script>
+<script src="/assets/js/observatory.js?v=20261228obs" defer></script>
 <script src="/assets/js/lead-popup.js?v=20260805courseimg"></script>
 </body>
 </html>
