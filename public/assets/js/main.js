@@ -148,3 +148,24 @@ async function loadCoursesInto(targetSelector, params = {}, limit) {
     target.innerHTML = `<div class="course-empty">Courses are temporarily unavailable. Please refresh in a moment, or <a href="/contact.html" style="color:var(--vermillion);border-bottom:1px solid var(--vermillion);">reach out directly</a>.</div>`;
   }
 }
+
+/* ---------- Shared 3D depth: gentle pointer tilt on cards, site-wide ----------
+   Works on cards that are rendered later by page scripts too (event delegation). */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.body && document.body.classList.contains('app-shell')) return;
+  var SEL = '[data-tilt], .course-card, .concept-card, .faculty-card, .ladder-step';
+  var MAX = 6, cur = null;
+  function reset(el) { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.classList.remove('tilt-live'); }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var el = e.target.closest && e.target.closest(SEL);
+    if (cur && cur !== el) { reset(cur); cur = null; }
+    if (!el) return;
+    cur = el; el.classList.add('tilt3d', 'tilt-live');
+    var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--ry', ((x - .5) * 2 * MAX).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', ((.5 - y) * 2 * MAX).toFixed(2) + 'deg');
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { if (cur) { reset(cur); cur = null; } }, true);
+})();

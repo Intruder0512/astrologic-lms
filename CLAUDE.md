@@ -12,7 +12,7 @@ Read this first in every Claude Code session. Keep it updated when something imp
 - Node 22, Express 4, Mongoose 9, MongoDB Atlas. Vanilla HTML/CSS/JS in `public/`, served by the same Express app (no build step).
 - Helmet CSP: `script-src 'self'` plus sha256 hashes for the two allowed inline scripts. **No inline scripts or inline event handlers**; put JS in `public/assets/js/`.
 - Frames allowed: youtube-nocookie, player.vimeo. Media/connect allowed for `https://*.r2.cloudflarestorage.com`.
-- Cache busting: HTML is no-cache; static assets are 30-day immutable, so **bump the `?v=` string on any changed CSS/JS** (current: `20261206shell`).
+- Cache busting: HTML is no-cache; static assets are 30-day immutable, so **bump the `?v=` string on any changed CSS/JS** (current: `20261228theme`).
 
 ## Layout
 - `src/server.js` app + routes mount (`/api/content`, public `GET /api/certificates/:certificateId`).
@@ -21,6 +21,10 @@ Read this first in every Claude Code session. Keep it updated when something imp
 - `src/utils/`: r2.js (Cloudflare R2 signed URLs), privateFiles.js, courseProgress.js, sendEmail.js, seedCourses.js, autoSeedAdmin.js.
 - `public/`: public pages (index, about, courses, course, faculty, gallery, contact, calendar, policies, register, login) and logged-in pages below.
 - `public/assets/js/lms-shell.js` + `public/assets/css/lms.css`: the Moodle-style sidebar shell shown on all logged-in pages.
+
+## Theme (one design, everywhere)
+- Single design system in `styles.css` tokens: parchment/ivory surfaces, deep-indigo bands, vermillion + marigold accents; Fraunces / Work Sans / IBM Plex Mono. **Use these tokens for any new section; do not introduce a second palette.**
+- 3D layer: homepage `#observatory` section (`observatory.css/js`, self-hosted three.js r128) built from those tokens, plus shared pointer-tilt on cards via `main.js` + `.tilt3d` in `styles.css` (selectors: `[data-tilt], .course-card, .concept-card, .faculty-card, .ladder-step`). Respects reduced-motion; off on touch and in the logged-in app shell.
 
 ## Roles and where they land after login
 | Role | Lands on | Sidebar |

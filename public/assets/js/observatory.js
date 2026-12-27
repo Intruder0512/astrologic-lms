@@ -25,28 +25,10 @@
   /* ---------- Bhava tiles ---------- */
   var bg = document.getElementById('bhava-grid');
   BHAVAS.forEach(function (b, i) {
-    var w = document.createElement('div'); w.className = 'tilt-wrap';
-    w.innerHTML = '<article class="tilt bh"><div class="num">' + (i + 1) + '</div><h3>' + b[0] + '</h3><p>' + b[1] + '</p></article>';
+    var w = document.createElement('article'); w.className = 'bh'; w.setAttribute('data-tilt', '');
+    w.innerHTML = '<div class="num">' + (i + 1) + '</div><h3>' + b[0] + '</h3><p>' + b[1] + '</p>';
     bg.appendChild(w);
   });
-
-  /* ---------- Tilt behaviour ---------- */
-  if (!reduce) {
-    document.querySelectorAll('.tilt-wrap').forEach(function (w) {
-      var t = w.firstElementChild, max = t.classList.contains('bh') ? 9 : 7;
-      w.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch') return;
-        var r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        t.classList.add('live');
-        t.style.setProperty('--ry', ((x - .5) * 2 * max).toFixed(2) + 'deg');
-        t.style.setProperty('--rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
-        t.style.setProperty('--gx', (x * 100) + '%'); t.style.setProperty('--gy', (y * 100) + '%');
-      });
-      w.addEventListener('pointerleave', function () {
-        t.classList.remove('live'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg');
-      });
-    });
-  }
 
   /* ---------- Panel ---------- */
   var tagsEl = document.getElementById('tags'), tagEls = {}, selected = null, meshes = {};
@@ -102,7 +84,7 @@
     if (g.r > 0) {
       if (!orbits[g.r]) {
         var pts = []; for (var i = 0; i <= 128; i++) { var a = i / 128 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * g.r, 0, Math.sin(a) * g.r)); }
-        var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x62b9b6, transparent: true, opacity: .22 }));
+        var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf0c374, transparent: true, opacity: .26 }));
         sys.add(line); orbits[g.r] = line;
       }
       var phase = g.phase !== undefined ? g.phase : (GRAHAS.indexOf(g) * 2.1) % (Math.PI * 2);
@@ -117,17 +99,17 @@
     x.translate(R, R);
     var rin = R * 0.80;
     var grad = x.createRadialGradient(0, 0, rin, 0, 0, R);
-    grad.addColorStop(0, 'rgba(36,32,84,.85)'); grad.addColorStop(1, 'rgba(22,20,56,.85)');
+    grad.addColorStop(0, 'rgba(35,42,82,.92)'); grad.addColorStop(1, 'rgba(26,33,64,.92)');
     x.beginPath(); x.arc(0, 0, R - 2, 0, Math.PI * 2); x.arc(0, 0, rin, 0, Math.PI * 2, true); x.fillStyle = grad; x.fill();
-    x.strokeStyle = 'rgba(220,168,69,.85)'; x.lineWidth = 5;
+    x.strokeStyle = 'rgba(232,163,61,.95)'; x.lineWidth = 5;
     x.beginPath(); x.arc(0, 0, R - 4, 0, Math.PI * 2); x.stroke();
     x.beginPath(); x.arc(0, 0, rin, 0, Math.PI * 2); x.stroke();
-    x.lineWidth = 3; x.strokeStyle = 'rgba(220,168,69,.5)';
+    x.lineWidth = 3; x.strokeStyle = 'rgba(232,163,61,.55)';
     for (var i = 0; i < 12; i++) {
       var a = i * Math.PI / 6;
       x.beginPath(); x.moveTo(Math.cos(a) * rin, Math.sin(a) * rin); x.lineTo(Math.cos(a) * (R - 4), Math.sin(a) * (R - 4)); x.stroke();
     }
-    x.fillStyle = '#f1dba5'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#f0c374'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '600 ' + Math.round(S * 0.034) + 'px Hind, "Noto Sans Devanagari", sans-serif';
     var rm = (R + rin) / 2;
     for (var j = 0; j < 12; j++) {

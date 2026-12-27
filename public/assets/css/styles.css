@@ -660,3 +660,8 @@ p { margin: 0 0 var(--space-2); color: var(--ink-soft); }
 .faculty-designation { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--burgundy); margin-bottom: var(--space-1); }
 .faculty-tags { display: flex; flex-wrap: wrap; gap: 0.4em; justify-content: center; margin-top: var(--space-2); }
 .faculty-tag { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; background: var(--cream-dim); color: var(--ink-soft); padding: 0.3em 0.7em; border-radius: 100px; }
+
+/* ---------- Shared 3D depth (see main.js) ---------- */
+.tilt3d, .tilt3d:hover { transform: perspective(900px) translateY(var(--ty, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, box-shadow .2s, border-color .2s; will-change: transform; }
+.tilt3d.tilt-live { transition: transform .05s linear, box-shadow .2s, border-color .2s; --ty: -4px; box-shadow: 0 22px 48px rgba(26,33,64,.18); border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .tilt3d, .tilt3d.tilt-live { transform: none; transition: none; } }
