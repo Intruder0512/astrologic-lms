@@ -12,7 +12,7 @@ Read this first in every Claude Code session. Keep it updated when something imp
 - Node 22, Express 4, Mongoose 9, MongoDB Atlas. Vanilla HTML/CSS/JS in `public/`, served by the same Express app (no build step).
 - Helmet CSP: `script-src 'self'` plus sha256 hashes for the two allowed inline scripts. **No inline scripts or inline event handlers**; put JS in `public/assets/js/`.
 - Frames allowed: youtube-nocookie, player.vimeo. Media/connect allowed for `https://*.r2.cloudflarestorage.com`.
-- Cache busting: HTML is no-cache; static assets are 30-day immutable, so **bump the `?v=` string on any changed CSS/JS** (current: `20261228dark6`).
+- Cache busting: HTML is no-cache; static assets are 30-day immutable, so **bump the `?v=` string on any changed CSS/JS** (current: `20261228dark7`).
 
 ## Layout
 - `src/server.js` app + routes mount (`/api/content`, public `GET /api/certificates/:certificateId`).

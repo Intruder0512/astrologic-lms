@@ -668,3 +668,14 @@ p { margin: 0 0 var(--space-2); color: var(--ink-soft); }
 .tilt3d, .tilt3d:hover { transform: perspective(900px) translateY(var(--ty, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, box-shadow .2s, border-color .2s; will-change: transform; }
 .tilt3d.tilt-live { transition: transform .05s linear, box-shadow .2s, border-color .2s; --ty: -4px; box-shadow: 0 22px 48px rgba(26,33,64,.18); border-color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .tilt3d, .tilt3d.tilt-live { transform: none; transition: none; } }
+
+/* ---------- Live course lists: cards share the full row ----------
+   Two courses = two equal columns; more courses wrap naturally. With only one or two cards on a
+   wide screen each card lays out horizontally (badge left, details right). */
+.course-grid[data-courses-target] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); }
+.section-head.wide { max-width: 900px; }
+@media (min-width: 760px) {
+  .course-grid[data-courses-target]:not(:has(.course-card:nth-child(3))) .course-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-1); align-items: start; align-content: start; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3); }
+  .course-grid[data-courses-target]:not(:has(.course-card:nth-child(3))) .course-card > * { grid-column: 2; }
+  .course-grid[data-courses-target]:not(:has(.course-card:nth-child(3))) .course-card > .course-card-badge { grid-column: 1; grid-row: 1 / span 8; width: 150px; height: 150px; align-self: start; }
+}
