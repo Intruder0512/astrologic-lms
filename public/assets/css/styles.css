@@ -307,7 +307,7 @@ p { margin: 0 0 var(--space-2); color: var(--ink-soft); }
   background: linear-gradient(180deg, var(--indigo-deep) 0%, var(--indigo) 100%);
   color: #fff;
   overflow: hidden;
-  padding: var(--space-6) 0 var(--space-5);
+  padding: var(--space-5) 0 var(--space-4);
 }
 .hero-inner {
   max-width: var(--max-width);
