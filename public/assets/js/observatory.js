@@ -136,7 +136,7 @@
   var stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xcfd0ff, size: 0.18, transparent: true, opacity: .8 })); scene.add(stars);
 
   /* Camera + drag */
-  var yaw = 0.5, pitch = 0.62, dist = 27, dragging = false, moved = 0, lx = 0, ly = 0, vel = 0;
+  var yaw = 0.5, pitch = 0.7, dist = 27, dragging = false, moved = 0, lx = 0, ly = 0, vel = 0;
   function placeCamera() { camera.position.set(0, Math.sin(pitch) * dist, Math.cos(pitch) * dist); camera.lookAt(0, 0, 0); }
   canvas.addEventListener('pointerdown', function (e) { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', function (e) {
@@ -158,7 +158,7 @@
   function resize() {
     var w = box.clientWidth, h = box.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    dist = w < 520 ? 42 : 33; camera.updateProjectionMatrix(); placeCamera();
+    dist = w < 520 ? 42 : 32.5; camera.updateProjectionMatrix(); placeCamera();
   }
   new ResizeObserver(resize).observe(box); resize();
 

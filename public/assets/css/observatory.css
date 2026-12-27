@@ -84,3 +84,12 @@
 }
 .hero-3d .hint { top: 12px; bottom: auto; }
 @media (max-width: 880px) { .hero-3d .panel #p-text { margin: 6px 0 10px; } .hero-3d .panel dl > div { margin-bottom: 4px; } }
+
+/* Hero: one unified instrument card (mandala + detail), not two floating boxes */
+.hero-3d { border: 1px solid var(--line-on-dark); border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  background: radial-gradient(ellipse at 50% 38%, #2c3466 0%, var(--indigo) 38%, var(--indigo-deep) 100%); }
+.hero-3d .canvas-box { height: 440px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.hero-3d .panel { margin-top: 0; border: 0; border-top: 1px solid var(--line-on-dark); border-radius: 0; box-shadow: none; background: rgba(15,20,49,.55); }
+.hero-3d .panel h2 { color: var(--heading); }
+.hero-3d .panel dd { color: var(--ink); }
+@media (max-width: 880px) { .hero-3d .canvas-box { height: 400px; } }
